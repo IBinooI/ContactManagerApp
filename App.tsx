@@ -1,45 +1,69 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+// App.tsx
+import React from 'react';
+import { StatusBar, useColorScheme } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
 import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+  createNativeStackNavigator,
+  NativeStackNavigationOptions,
+} from '@react-navigation/native-stack';
+import { enableScreens } from 'react-native-screens';
 
-function App() {
+import { ContactProvider } from './src/utils/ContactContext';
+import ContactListScreen from './src/screens/ContactList/ContactListScreen';
+import ContactDetailsScreen from './src/screens/ContactDetails/ContactDetailsScreen';
+import AddContactScreen from './src/screens/AddContact/AddContactScreen';
+
+// Enable react-native-screens for native stack optimization
+enableScreens();
+
+// Define navigation types
+export type RootStackParamList = {
+  ContactList: undefined;
+  AddContact: { contact?: any } | undefined;
+  ContactDetails: { contactId: string } | undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+export default function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+  const screenOptions: NativeStackNavigationOptions = {
+    headerStyle: { backgroundColor: '#3498db' },
+    headerTintColor: '#fff',
+    headerTitleStyle: { fontWeight: 'bold' },
+  };
 
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <ContactProvider>
+      <SafeAreaProvider>
+        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName="ContactList"
+            screenOptions={screenOptions}
+          >
+            <Stack.Screen
+              name="ContactList"
+              component={ContactListScreen}
+              options={{ title: 'Contacts' }}
+            />
+            <Stack.Screen
+              name="AddContact"
+              component={AddContactScreen}
+              options={({ route }) => ({
+                title: route?.params?.contact ? 'Edit Contact' : 'Add Contact',
+              })}
+            />
+            <Stack.Screen
+              name="ContactDetails"
+              component={ContactDetailsScreen}
+              options={{ title: 'Contact Details' }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </ContactProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
